@@ -22,7 +22,7 @@ Begin by creating a GitHub repository using the [grafana/xk6-example](https://gi
 
 Create a [Codespaces](https://github.com/features/codespaces) and open it or clone the repository and open it using [VS Code](https://code.visualstudio.com/) (as explained in the Quick Start Guide).
 
-### Remove example code
+### Remove example code (optional)
 
 The `xk6-example-ascii85` repository includes integration examples between Go and the k6 JavaScript runtime. While these materials are helpful for study, they are not necessary for the current task and should be removed. The provided `.starter.patch` file can be used with the `git apply` command to delete these files.
 
@@ -33,7 +33,7 @@ rm .starter.patch
 
 ### API declaration
 
-This step is optional but recommended. It is a good idea to document the API of the k6 extension before implementing it. Create a TypeScript declaration file `index.d.ts` that documents the API to be implemented.
+This step is optional but recommended. It is a good practice to document the API of the k6 extension before implementing it. Create a TypeScript declaration file `index.d.ts` that documents the API to be implemented.
 
 ```ts
 /**
@@ -61,7 +61,7 @@ export declare function decode(str: string): ArrayBuffer;
 
 ### The implementation
 
-The `encode()` function's implementation is straightforward, as the k6 runtime handles all type conversions. The Go standard `ascii85` package provides the ASCII85 encoding implementation, requiring only parameter passing for its use.
+The `encode()` function's implementation is straightforward, as the k6 runtime handles all type conversions. The Go standard `ascii85` package provides the ASCII85 encoding implementation, requiring only parameter passing for its use. Add the following function to the `module.go` file, the `ascii85` package import will be added automatically by the IDE.
 
 ```go
 func (*module) encode(data []byte) string {
@@ -72,7 +72,7 @@ func (*module) encode(data []byte) string {
 }
 ```
 
-The `decode()` function should return an `ArrayBuffer`. To accomplish this, type conversion using the JavaScript runtime is necessary. The `sobek.ArrayBuffer` go struct corresponds to the JavaScript `ArrayBuffer`, so an instance of it must be returned.
+The `decode()` function should return an `ArrayBuffer`. To accomplish this, type conversion using the JavaScript runtime is necessary. The `sobek.ArrayBuffer` go struct corresponds to the JavaScript `ArrayBuffer`, so an instance of it must be returned. Refer to the [sobek.Runtime\#ExportTo()](https://pkg.go.dev/github.com/grafana/sobek#Runtime.ExportTo) documentation for mapping details.
 
 ```go
 func (m *module) decode(str string) (sobek.ArrayBuffer, error) {
@@ -87,7 +87,7 @@ func (m *module) decode(str string) (sobek.ArrayBuffer, error) {
 }
 ```
 
-To make the `encode()` and `decode()` functions usable within the JavaScript runtime, ensure they are exported.
+To make the `encode()` and `decode()` functions usable within the JavaScript runtime, ensure they are exported. Add them to the exported symbols in the `module.go` file.
 
 ```go
 func (m *module) Exports() modules.Exports {
@@ -323,5 +323,6 @@ m.vu.Runtime()
 ## Further reading
 
 - k6 go API documentation: [https://pkg.go.dev/go.k6.io/k6](https://pkg.go.dev/go.k6.io/k6)  
+- k6 JavaScript engine documentation: [https://pkg.go.dev/github.com/grafana/sobek](https://pkg.go.dev/github.com/grafana/sobek)  
 - Grafana k6 documentation \- [Extensions](https://grafana.com/docs/k6/latest/extensions/)  
 - xk6 \- k6 extension development toolbox: [https://github.com/grafana/xk6](https://github.com/grafana/xk6)

@@ -1,5 +1,4 @@
-
-This guide offers first steps to developing k6 extensions. By following these step-by-step instructions, you will create a functional example extension.
+This guide offers the first steps to developing k6 extensions. By following these step-by-step instructions, you will learn how to create a functional extension under your GitHub account, run a k6 test that uses it and create a custom build of k6 using xk6..
 
 ### Prerequisites
 
@@ -31,7 +30,7 @@ Under the **Codespaces** tab, click the **Create new codespace** button.
 
 GitHub will initiate the creation of a virtual development environment for the repository. The initial codespace creation may take time, but subsequent startups are faster. Once the codespace is ready, it will open in your browser as a VS Code-like environment, allowing you to begin working on your project with the repository code already checked out.
 
-Alternatively, a codespace can be created using the [GitHub CLI](https://cli.github.com/).
+Alternatively, use the [GitHub CLI](https://cli.github.com/) to create the codespace.
 
 ```shell
 gh codespace create --repo user/xk6-quickstart --web
@@ -43,7 +42,7 @@ Read more in [Creating a codespace for a repository](https://docs.github.com/en/
 
 ### Step 3: Run the example script
 
-In the repository's root directory, you will find a file named `script.js`. Run this script using the `xk6 run` subcommand.
+In the repository's root directory, you will find a file named `script.js`. When developing k6 extensions, use the `xk6 run` command instead of `k6 run` to execute your scripts.
 
 ```shell
 xk6 run script.js
@@ -53,7 +52,7 @@ xk6 will run `script.js` without creating an executable k6 file in the current d
 
 ### Step 4: Build a custom k6
 
-To create a custom k6 binary with the `xk6-quickstart` extension, use the `xk6 build` subcommand.
+To use a custom k6 extension, such as `xk6-quickstart`, a custom k6 binary must be built using the `xk6 build` subcommand.
 
 ```shell
 xk6 build --with github.com/user/xk6-quickstart=.
@@ -77,7 +76,7 @@ Explore the entire source tree. You will also find smoke test, Makefile, and go 
 
 While using GitHub Codespace in the browser is a simple starting point, it is worth setting up a local development environment for a better developer experience.
 
-### Development environment
+### Requirements
 
 Setting up a local development environment is simple. Install [VS Code](https://code.visualstudio.com/) and its [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
@@ -100,6 +99,6 @@ Read more in [Developing inside a Container](https://code.visualstudio.com/docs/
 
 ## Congratulations
 
-You have taken the first steps.You have created a `xk6-quickstart` extension under your own GitHub account. You have run k6 with this new extension, and you have also built a custom k6 with it.
+You have taken the first steps. You have created a `xk6-quickstart` extension under your own GitHub account. You have run k6 with this new extension, and you have also built a custom k6 with it.
 
 You will be able to create basic extensions by modifying the source code of the `xk6-quickstart` extension.  
