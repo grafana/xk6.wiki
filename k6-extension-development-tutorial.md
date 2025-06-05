@@ -1,39 +1,69 @@
-This guide explains a step-by-step process for creating a k6 extension using a hypothetical scenario.
+This guide explains a step-by-step process for creating a k6 extension using the GitHub k6 extension template repository.
 
-### Prerequisites
+In this guide, you’ll learn how to:
 
-The tutorial assumes the reader has a GitHub account. Having a GitHub account simplifies the process of developing k6 extensions, which the tutorial will cover. GitHub [Codespaces](https://github.com/features/codespaces) provides a streamlined development experience for k6 extensions, reducing the need for local setup.
+* Create a GitHub repository using the k6 extension template repository.  
+* Create a TypeScript declaration file to document your API.  
+* Create [ascii85](https://en.wikipedia.org/wiki/Ascii85) encoding and decoding implementation.  
+* Build a k6 binary with the extension.  
+* Use the custom k6 binary to run a test.  
+* Best practices for creating tests, checking for security vulnerabilities, and static analysis for your extension.
 
-*If you don't have a GitHub account, please follow [Creating an account on GitHub](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github)*.
+For this guide, you’ll implement two functions that handle ascii85 encoding, which is a feature that’s not natively supported by k6. This will be implemented using Go.
 
-This document assumes prior knowledge from the [k6 Extension Development Quick Start Guide](https://github.com/grafana/xk6/wiki/Quick-Start-Guide) to avoid repetition and potential inconsistencies. Certain steps will be referenced instead of being fully detailed here.
+# Before you begin
 
-### Hypothetical scenario
+To follow along, you’ll need:
 
-A REST API under test uses [ascii85](https://en.wikipedia.org/wiki/Ascii85) encoding, a feature not natively supported by k6. To address this, ascii85 functionality can be implemented in two ways: as a JavaScript/TypeScript module or as a Go-based k6 extension. This guide will focus on the latter approach, developing it as a k6 extension in Go.
+* [A GitHub account](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github).  
+* To complete the steps in the [k6 extension development quick start guide](https://github.com/grafana/xk6/wiki/k6-extension-development-quick-start-guide).
 
-## Step by Step
+Having a GitHub account simplifies the process of developing k6 extensions, which the guide will cover. GitHub [Codespaces](https://github.com/features/codespaces) provides a streamlined development experience for k6 extensions, reducing the need for local setup.
 
-### Create a GitHub repository
+# Create a GitHub repository
 
-Begin by creating a GitHub repository using the [grafana/xk6-example](https://github.com/grafana/xk6-example) template repository (as explained in the Quick Start Guide). Name the repository `xk6-example-ascii85`.
+The first step is to create a GitHub repository using the [grafana/xk6-example](https://github.com/grafana/xk6-example) template repository. This can be done interactively in a browser by clicking [here](https://github.com/new?template_name=xk6-example&template_owner=grafana). Name the repository `xk6-example-ascii85`. The repository description should be: "*Experimental k6 extension*".
 
-### Open in Codespace (or VS Code)
+Alternatively, use the [GitHub CLI](https://cli.github.com/) to create the repository.
 
-Create a [Codespaces](https://github.com/features/codespaces) and open it or clone the repository and open it using [VS Code](https://code.visualstudio.com/) (as explained in the Quick Start Guide).
+```shell
+gh repo create -p grafana/xk6-example -d "Experimental k6 extension" --public xk6-example-ascii85
+```
 
-### Remove example code (optional)
+# Create a codespace
 
-The `xk6-example-ascii85` repository includes integration examples between Go and the k6 JavaScript runtime. While these materials are helpful for study, they are not necessary for the current task and should be removed. The provided `.starter.patch` file can be used with the `git apply` command to delete these files.
+GitHub Codespaces is a GitHub feature that lets you create and use a fully configured development environment in the cloud.
+
+To create a GitHub codespace:
+
+* Go to the `xk6-example-ascii85` repository you created in the previous step  
+* On the repository page, click the green **Code** button and then select **Codespaces** from the dropdown menu.  
+* Click **Create new codespace**.
+
+Once the codespace is ready, it will open in your browser as a Visual Studio Code-like environment, letting you begin working on your project with the repository code already checked out.
+
+Alternatively, use the [GitHub CLI](https://cli.github.com/) to create the codespace, replacing `USER` with your GitHub username:
+
+```shell
+gh codespace create --repo USER/xk6-example-ascii85 --web
+```
+
+# Remove example code
+
+The `xk6-example-ascii85` repository includes integration examples between Go and the k6 JavaScript runtime. These files can be useful as learning resources, but they’re not required for this extension.
+
+You can use the `.starter.patch` file with the `git apply` command to delete these files.
 
 ```
 git apply .starter.patch
 rm .starter.patch
 ```
 
-### API declaration
+# API declaration
 
-This step is optional but recommended. It is a good practice to document the API of the k6 extension before implementing it. Create a TypeScript declaration file `index.d.ts` that documents the API to be implemented.
+This step is optional but recommended. It is a good practice to document the API of the k6 extension before implementing it.
+
+Create a TypeScript declaration file named `index.d.ts` and add the following code:
 
 ```ts
 /**
@@ -59,9 +89,11 @@ export declare function encode(src: ArrayBuffer): string;
 export declare function decode(str: string): ArrayBuffer;
 ```
 
-### The implementation
+# Add encoding and decoding functions
 
-The `encode()` function's implementation is straightforward, as the k6 runtime handles all type conversions. The Go standard `ascii85` package provides the ASCII85 encoding implementation, requiring only parameter passing for its use. Add the following function to the `module.go` file, the `ascii85` package import will be added automatically by the IDE.
+The `encode()` function's implementation is straightforward, as the k6 runtime handles all type conversions. The Go standard `ascii85` package provides the ASCII85 encoding implementation, requiring only a parameter for its use.
+
+Add the following function to the `module.go` file. The `ascii85` package import will be added automatically by the IDE.
 
 ```go
 func (*module) encode(data []byte) string {
@@ -72,7 +104,9 @@ func (*module) encode(data []byte) string {
 }
 ```
 
-The `decode()` function should return an `ArrayBuffer`. To accomplish this, type conversion using the JavaScript runtime is necessary. The `sobek.ArrayBuffer` go struct corresponds to the JavaScript `ArrayBuffer`, so an instance of it must be returned. Refer to the [sobek.Runtime\#ExportTo()](https://pkg.go.dev/github.com/grafana/sobek#Runtime.ExportTo) documentation for mapping details.
+The `decode()` function should return an `ArrayBuffer`, which requires type conversion by the JavaScript runtime. The `sobek.ArrayBuffer` go struct corresponds to the JavaScript `ArrayBuffer`, so an instance of it must be returned. Refer to the [sobek.Runtime\#ExportTo()](https://pkg.go.dev/github.com/grafana/sobek#Runtime.ExportTo) documentation for mapping details.
+
+Add the following function to the `module.go` file:
 
 ```go
 func (m *module) decode(str string) (sobek.ArrayBuffer, error) {
@@ -87,7 +121,7 @@ func (m *module) decode(str string) (sobek.ArrayBuffer, error) {
 }
 ```
 
-To make the `encode()` and `decode()` functions usable within the JavaScript runtime, ensure they are exported. Add them to the exported symbols in the `module.go` file.
+To make the `encode()` and `decode()` functions usable within the JavaScript runtime, you have to export them. Add them to the exported symbols in the `module.go` file.
 
 ```go
 func (m *module) Exports() modules.Exports {
@@ -102,21 +136,21 @@ func (m *module) Exports() modules.Exports {
 
 The Go implementation of the extension is complete.
 
-### Build a custom k6
+# Build a custom k6 binary
 
 To use the `xk6-example-ascii85` extension, a custom k6 build must be created using the `xk6 build` subcommand.
 
 ```shell
-xk6 build --with github.com/user/xk6-example-ascii85=.
+xk6 build --with github.com/USER/xk6-example-ascii85=.
 ```
 
-Substitute `user` with your GitHub username.
+Replace `USER` with your GitHub username.
 
 This command creates a custom k6 executable in the current folder.
 
-### Usage
+# Run a test with the custom k6 binary
 
-To showcase the extension's functionality, create a JavaScript file named `script.js`.
+To showcase the extension's functionality, create a JavaScript file named [`script.js`](http://script.js) and add the following code to it:
 
 ```javascript
 import { encode } from "k6/x/example_ascii85";
@@ -126,17 +160,19 @@ export default function () {
 }
 ```
 
-The script outputs `87cURD]o` to the console. This string is the ascii85 encoded representation of `Hello!`
+And then run the script using the custom k6 binary:
 
 ```
 ./k6 run script.js
 ```
 
-## Additional steps
+The script outputs `87cURD]o` to the console. This string is the ascii85 encoded representation of `Hello!.`
 
-### Create a smoke test
+# Best practices
 
-For initial verification before comprehensive integration tests, create a basic smoke test in `test/smoke.test.js`.
+## Create a smoke test
+
+For initial verification before writing comprehensive integration tests, you can create a basic smoke test in `test/smoke.test.js`.
 
 ```javascript
 import { encode, decode } from "k6/x/example_ascii85";
@@ -162,7 +198,7 @@ const equal = (a, b) => new Uint8Array(a).toString() === new Uint8Array(b).toStr
 
 This test ensures the correctness of ascii85 encoding and decoding. It uses a fixed `Hello!` string as a test case for both encoding and decoding processes.
 
-### Create Go module tests
+## Create Go module tests
 
 Go tests offer the quickest method for verifying extension implementations. Standard unit testing practices apply. For a module-level integration test example, refer to the `module_test.go` file. This setup facilitates comprehensive integration testing between the Go implementation and the JavaScript runtime.
 
@@ -211,7 +247,7 @@ func Test_module(t *testing.T) { //nolint:tparallel
 
 The provided test code creates an extension instance and integrates it into the JavaScript runtime, accessible as `mod`. The JavaScript code defining the test is then executed within the JavaScript runtime's event loop.
 
-### Generate API documentation
+## Generate API documentation
 
 You can generate HTML API documentation from the `index.d.ts` API declaration file using [TypeDoc](https://typedoc.org/). To do this, run the following  command that creates the extension API documentation from the `index.d.ts` file and saves it in the `build/docs` directory.
 
@@ -219,7 +255,7 @@ You can generate HTML API documentation from the `index.d.ts` API declaration fi
 bun x typedoc --out build/docs
 ```
 
-### Security and vulnerability
+## Security and vulnerability
 
 Ensure the Go source code of your k6 extension is checked for security vulnerabilities using the [gosec](https://github.com/securego/gosec) tool. Like any Go project, security scanning is crucial for your extension's codebase.
 
@@ -235,7 +271,7 @@ govulncheck ./...
 
 Security and vulnerability checks are a requirement for registering the extension in the [k6 Extension Registry](https://registry.k6.io).
 
-### Static analysis
+## Static analysis
 
 Analyzing the Go source code of your k6 extension statically can proactively identify subtle bugs. [golangci-lint](https://golangci-lint.run/) is a popular static code analysis tool that even can be used without configuration.
 
@@ -243,7 +279,7 @@ Analyzing the Go source code of your k6 extension statically can proactively ide
 golangci-lint run ./...
 ```
 
-## Additional information
+# Reference
 
 The complete Go source code (`module.go`) for the extension implementation is provided for reference.
 
@@ -312,7 +348,7 @@ func init() {
 }
 ```
 
-### Reference to JavaScript runtime
+## Reference to the JavaScript runtime
 
 In the k6 runtime, each VU (data structure representing a virtual user) has a dedicated JavaScript runtime instance, which can be accessed with the `Runtime()` function.
 
@@ -320,7 +356,7 @@ In the k6 runtime, each VU (data structure representing a virtual user) has a de
 m.vu.Runtime()
 ```
 
-## Further reading
+# Additional resources
 
 - k6 go API documentation: [https://pkg.go.dev/go.k6.io/k6](https://pkg.go.dev/go.k6.io/k6)  
 - k6 JavaScript engine documentation: [https://pkg.go.dev/github.com/grafana/sobek](https://pkg.go.dev/github.com/grafana/sobek)  
