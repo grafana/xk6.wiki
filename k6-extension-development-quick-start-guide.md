@@ -99,3 +99,5 @@ Refer to [Developing inside a Container](https://code.visualstudio.com/docs/devc
 You have created a `xk6-quickstart` extension under your own GitHub account using the extension template, and learned how to build a custom k6 binary with the extension and run a test.
 
 Next, explore the [extensions catalog](https://grafana.com/docs/k6/latest/extensions/explore/) to see which extensions are available, and to learn more about how to build your custom extension.  
+
+The [grafana/xk6-example](https://github.com/grafana/xk6-example) GitHub template streamlines the creation of k6 extensions, letting you easily expand k6's JavaScript features. If you're looking to extend k6's output functionalities instead, the [grafana/xk6-output-example](https://github.com/grafana/xk6-output-example) GitHub template provides a similar, easy-to-use starting point.
