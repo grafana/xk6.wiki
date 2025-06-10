@@ -10,7 +10,7 @@ Having a GitHub account simplifies the process of developing k6 extensions, whic
 
 # Create a GitHub repository
 
-The first step is to create a GitHub repository using the [grafana/xk6-example](https://github.com/grafana/xk6-example) template repository. This can be done interactively in a browser by clicking [here](https://github.com/new?template_name=xk6-example&template_owner=grafana). Name the repository `xk6-quickstart`. The repository description should be: "*Experimental k6 extension*".  The repository visibility should be "*Public*".
+The first step is to create a GitHub repository using the [grafana/xk6-example](https://github.com/grafana/xk6-example) template repository. This can be done interactively in a browser by clicking [here](https://github.com/new?template_name=xk6-example&template_owner=grafana). Name the repository `xk6-quickstart`. The repository description should be: "*Experimental k6 extension*". The repository visibility should be: "*Public*".
 
 Alternatively, use the [GitHub CLI](https://cli.github.com/) to create the repository.
 
